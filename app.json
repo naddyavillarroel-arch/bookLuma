@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "slug": "marginalia",
+    "android": {
+      "package": "com.namay.marginalia"
+    }
+  }
+}
