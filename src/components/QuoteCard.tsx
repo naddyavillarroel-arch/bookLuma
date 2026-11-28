@@ -78,20 +78,22 @@ export const QuoteCard = forwardRef<View, QuoteCardProps>(function QuoteCard(pro
 
       <View style={{ flex: 1, paddingHorizontal: PAD_X, paddingTop: PAD_TOP, paddingBottom: PAD_BOTTOM }}>
         {/* cita */}
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-          <Text style={{ fontFamily: SERIF, fontSize: 64, lineHeight: 64, height: MARK_H, color: tpl.accent, includeFontPadding: false }}>“</Text>
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "stretch" }}>
+          <Text style={{ fontFamily: SERIF, fontSize: 64, lineHeight: 64, height: MARK_H, color: tpl.accent, includeFontPadding: false, textAlign: "center" }}>“</Text>
           <Text
             numberOfLines={fit.maxLines}
             style={{ fontFamily: SERIF, fontSize: fit.size, lineHeight: fit.lineHeight, color: tpl.text, textAlign: "center" }}>
             {quote}
           </Text>
-          <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: tpl.accent, marginTop: 16 }} />
+          <View style={{ width: 36, height: 3, borderRadius: 2, backgroundColor: tpl.accent, marginTop: 16, alignSelf: "center" }} />
         </View>
 
-        {/* libro, comentario y marca */}
-        <View style={{ alignItems: "center" }}>
+        {/* libro, comentario y marca.
+            Los textos ocupan todo el ancho (alignItems "stretch") y se centran con textAlign: si el contenedor se ajustara al
+            texto, Android puede calcular el ancho unos píxeles corto y recortar la última palabra ("The Enemy" → "The"). */}
+        <View style={{ alignItems: "stretch" }}>
           {hasBook ? (
-            <View style={{ alignItems: "center", marginTop: 10 }}>
+            <View style={{ alignItems: "stretch", marginTop: 10 }}>
               <Text numberOfLines={2} style={{ color: tpl.text, fontSize: 14, lineHeight: 18, fontWeight: "700", textAlign: "center", letterSpacing: 0.3 }}>{bookTitle}</Text>
               {meta ? <Text numberOfLines={1} style={{ color: tpl.sub, fontSize: 12, lineHeight: 16, textAlign: "center" }}>{meta}</Text> : null}
             </View>
@@ -105,7 +107,7 @@ export const QuoteCard = forwardRef<View, QuoteCardProps>(function QuoteCard(pro
           ) : null}
 
           {props.showMark ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 14, opacity: 0.8 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 14, opacity: 0.8 }}>
               <Image source={require("../../assets/images/logo.png")} style={{ width: 14, height: 14, borderRadius: 3 }} />
               <Text style={{ color: tpl.sub, fontSize: 11, fontWeight: "700", letterSpacing: 1.4 }}>{brand.name.toUpperCase()}</Text>
             </View>

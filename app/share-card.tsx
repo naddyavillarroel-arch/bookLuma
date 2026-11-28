@@ -35,6 +35,7 @@ export default function ShareCard() {
 
   const [note, setNote] = useState<NoteInfo | null | undefined>(undefined); // undefined = cargando
   const [text, setText] = useState("");
+  const [title, setTitle] = useState("");            // título del libro que se muestra en la tarjeta (editable)
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,7 +45,7 @@ export default function ShareCard() {
     db.select({ content: notes.content, comment: notes.comment, page: notes.page, title: books.title, authors: books.authors })
       .from(notes).leftJoin(userBooks, eq(notes.userBookId, userBooks.id)).leftJoin(books, eq(userBooks.bookId, books.id))
       .where(eq(notes.id, noteId)).limit(1)
-      .then(([n]) => { setNote(n ?? null); setText(n?.content ?? ""); });
+      .then(([n]) => { setNote(n ?? null); setText(n?.content ?? ""); setTitle(n?.title ?? ""); });
     db.select().from(settings).where(eq(settings.key, PREFS_KEY)).limit(1)
       .then(([row]) => {
         let saved: Partial<Prefs> = {};
@@ -64,10 +65,10 @@ export default function ShareCard() {
     setSetting(PREFS_KEY, JSON.stringify(next)).catch(() => {});
   };
 
-  const hasBook = !!note.title;
+  const hasBook = !!title.trim();
   const hasComment = !!note.comment?.trim();
   const props: QuoteCardProps = {
-    text, comment: note.comment, bookTitle: note.title, author: note.authors?.join(", ") ?? null,
+    text, comment: note.comment, bookTitle: title.trim() || null, author: note.authors?.join(", ") ?? null,
     pageText: note.page ? t("common.page", { n: note.page }) : null,
     template: prefs.template, format: prefs.format, showBook: prefs.showBook && hasBook,
     showComment: prefs.showComment && hasComment, showMark: prefs.showMark, photoUri: photo,
@@ -155,6 +156,9 @@ export default function ShareCard() {
       {hasBook ? <SwitchRow label={t("share.showBook")} value={prefs.showBook} onChange={(v) => update({ showBook: v })} /> : null}
       {hasComment ? <SwitchRow label={t("share.showComment")} value={prefs.showComment} onChange={(v) => update({ showComment: v })} /> : null}
       <SwitchRow label={t("share.showMark")} value={prefs.showMark} onChange={(v) => update({ showMark: v })} />
+
+      {/* Título editable (solo cambia la tarjeta, no el libro) */}
+      <Field label={t("book.title")} value={title} onChangeText={setTitle} maxLength={120} />
 
       {/* Texto editable (no cambia la nota) */}
       <Field label={t("share.text")} value={text} onChangeText={setText} multiline maxLength={MAX_QUOTE_CHARS + 200} />

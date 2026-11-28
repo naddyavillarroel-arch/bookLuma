@@ -147,4 +147,5 @@ export const en: Record<Key, string> = {
   "share.notSaved": "The image isn't saved in the app: it's created on the spot and sent.",
   "share.error": "The image couldn't be created. Details: {e}", "share.dialog": "Share quote",
   "share.noNote": "Note not found.", "share.chars": "{n} / {max}",
+  "bookd.edit": "Edit title and author",
 };

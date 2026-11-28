@@ -1,8 +1,14 @@
 {
   "expo": {
-    "slug": "marginalia",
+    "slug": "BookLuma",
     "android": {
-      "package": "com.namay.marginalia"
+      "package": "com.namay.BookLuma"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "3c923c8e-e6d9-428f-a3b0-01e9a71f5e71"
+      }
     }
   }
 }

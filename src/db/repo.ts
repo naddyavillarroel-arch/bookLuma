@@ -53,6 +53,16 @@ export async function setBookCover(bookId: string, coverLocalPath: string | null
   await db.update(books).set({ coverLocalPath, ...touch() }).where(eq(books.id, bookId));
 }
 
+/** Edita el título y el autor del libro. El autor se guarda como lista: "Ana, Luis" → ["Ana", "Luis"]. */
+export async function updateBook(bookId: string, input: { title: string; author?: string }) {
+  const author = input.author?.trim();
+  await db.update(books).set({
+    title: input.title.trim(),
+    authors: author ? author.split(/\s*,\s*/).filter(Boolean) : null,
+    ...touch(),
+  }).where(eq(books.id, bookId));
+}
+
 export async function setBookRating(userBookId: string, rating: number | null) {
   await db.update(userBooks).set({ rating, ...touch() }).where(eq(userBooks.id, userBookId));
 }

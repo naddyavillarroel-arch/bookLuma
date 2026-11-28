@@ -158,6 +158,7 @@ export const es = {
   "share.notSaved": "La imagen no se guarda en la app: se crea al momento y se envía.",
   "share.error": "No se pudo crear la imagen. Detalle: {e}", "share.dialog": "Compartir cita",
   "share.noNote": "No se encontró la nota.", "share.chars": "{n} / {max}",
+  "bookd.edit": "Editar título y autor",
 } as const;
 
 export type Key = keyof typeof es;

@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Image, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../src/db/client";
 import { books, notes, userBooks } from "../src/db/schema";
-import { Btn, Card, Chip, ChipRow, Muted, Section, Title, colors } from "../src/components/ui";
-import { BookStatus, setBookCover, setBookRating, setBookStatus } from "../src/db/repo";
+import { Btn, Card, Chip, ChipRow, Field, Muted, Section, Title, colors } from "../src/components/ui";
+import { BookStatus, setBookCover, setBookRating, setBookStatus, updateBook } from "../src/db/repo";
 import { isCameraDenied, deleteLocalFile, pickBookPhoto } from "../src/lib/media";
 import { useI18n } from "../src/lib/i18n";
 
@@ -16,6 +17,9 @@ export default function BookDetail() {
   const { t, tx } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [msg, setMsg] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [eTitle, setETitle] = useState("");
+  const [eAuthor, setEAuthor] = useState("");
 
   const { data } = useLiveQuery(
     db.select({
@@ -40,16 +44,40 @@ export default function BookDetail() {
       setMsg(isCameraDenied(e) ? t("book.cameraDenied") : String((e as Error)?.message ?? e));
     }
   };
+  const startEdit = () => { setETitle(book.title); setEAuthor(book.authors?.join(", ") ?? ""); setEditing(true); };
+  const saveEdit = async () => {
+    await updateBook(book.bookId, { title: eTitle, author: eAuthor });
+    setEditing(false);
+  };
   const removePhoto = async () => { await deleteLocalFile(book.cover); await setBookCover(book.bookId, null); };
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 32 }}>
       <View style={{ flexDirection: "row", gap: 14 }}>
         {book.cover ? <Image source={{ uri: book.cover }} style={{ width: 100, height: 150, borderRadius: 8 }} /> : null}
-        <View style={{ flex: 1, gap: 4 }}>
-          <Title>{book.title}</Title>
-          <Muted>{book.authors?.join(", ") ?? t("common.unknownAuthor")}</Muted>
-          {book.genre ? <Muted>{tx("genre", book.genre)}</Muted> : null}
+        <View style={{ flex: 1, gap: 6 }}>
+          {editing ? (
+            <>
+              <Field label={t("book.title")} value={eTitle} onChangeText={setETitle} autoFocus />
+              <Field label={t("book.author")} value={eAuthor} onChangeText={setEAuthor} />
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                <View style={{ flex: 1 }}><Btn kind="ghost" label={t("common.cancel")} onPress={() => setEditing(false)} /></View>
+                <View style={{ flex: 1 }}><Btn label={t("common.save")} onPress={saveEdit} disabled={!eTitle.trim()} /></View>
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                <View style={{ flex: 1 }}><Title>{book.title}</Title></View>
+                <Pressable onPress={startEdit} hitSlop={10} accessibilityLabel={t("bookd.edit")}
+                  style={{ padding: 7, borderRadius: 8, backgroundColor: colors.wineSoft }}>
+                  <Ionicons name="create-outline" size={22} color={colors.wine} />
+                </Pressable>
+              </View>
+              <Muted>{book.authors?.join(", ") ?? t("common.unknownAuthor")}</Muted>
+              {book.genre ? <Muted>{tx("genre", book.genre)}</Muted> : null}
+            </>
+          )}
         </View>
       </View>
 
